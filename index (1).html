@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APMA 一般專案經理 (CGPM) 模擬測驗練習網站</title>
+  <style>
+    :root {
+      --bg: #F6F4EE;
+      --surface: #FFFFFF;
+      --surface-soft: #EFECE3;
+      --primary: #5E7C6D;
+      --primary-hover: #4C6659;
+      --accent: #C78C6A;
+      --danger: #B95C50;
+      --text: #333533;
+      --muted: #6C706B;
+      --border: #DDD8CB;
+      --success-bg: #E6F1EA;
+      --success-text: #2F5D46;
+      --error-bg: #FBECEB;
+      --error-text: #943A30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* 左上角固定計時器 */
+    #timer-badge {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #timer-badge.warning {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--error-bg);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 72px 20px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      color: #2B332F;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 6px 20px rgba(45, 50, 45, 0.05);
+      margin-bottom: 20px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .mode-btn {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 18px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--primary);
+      background: #EAF0EC;
+      transform: translateY(-2px);
+    }
+
+    .mode-btn h3 {
+      font-size: 1.15rem;
+      color: #2B332F;
+      margin-bottom: 6px;
+    }
+
+    .mode-btn p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #222624;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #F0F5F2;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #E4E0D4;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #9E4A3F;
+    }
+
+    .result-score {
+      text-align: center;
+      padding: 16px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .result-score .big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #FCFBF9;
+    }
+
+    .review-item.correct {
+      border-left: 5px solid var(--primary);
+    }
+
+    .review-item.wrong {
+      border-left: 5px solid var(--danger);
+    }
+
+    .review-item h4 {
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .badge-ok {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-err {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .explain {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div id="timer-badge" aria-live="polite">⏱ <span id="timer-text">60:00</span></div>
+
+  <div class="container">
+    <header>
+      <h1>APMA 一般專案經理 (CGPM) 模擬測驗</h1>
+      <p>內建 119 題完整題庫｜60 分鐘限時｜自動記錄錯題複習庫</p>
+    </header>
+
+    <!-- 首頁 -->
+    <section id="home-view" class="card">
+      <h2>選擇練習模式</h2>
+      <div class="mode-grid">
+        <button class="mode-btn" onclick="startQuiz('quick')">
+          <h3>⚡ 10 題快速測驗</h3>
+          <p>隨機抽取 10 題，適合零碎時間快速刷題（限時 60 分鐘）。</p>
+        </button>
+        <button class="mode-btn" onclick="startQuiz('full')">
+          <h3>📝 50 題模擬測驗</h3>
+          <p>隨機抽取 50 題，模擬正式考試節奏（限時 60 分鐘）。</p>
+        </button>
+        <button class="mode-btn" onclick="openWrongBank()">
+          <h3>📚 錯題複習庫</h3>
+          <p>查看與重練所有答錯過的題目，目前累積 <strong id="wrong-count">0</strong> 題。</p>
+        </button>
+      </div>
+      <div class="stats-bar">
+        <span>題庫總題數：<strong>119 題</strong></span>
+        <span>錯題自動儲存在本機瀏覽器（localStorage）</span>
+      </div>
+    </section>
+
+    <!-- 測驗畫面 -->
+    <section id="quiz-view" class="card hidden">
+      <div class="quiz-header">
+        <span id="quiz-mode-label">測驗中</span>
+        <span id="quiz-progress-text">第 1 / 10 題</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options-container"></div>
+
+      <div class="actions">
+        <div>
+          <button class="btn btn-secondary" id="prev-btn" onclick="prevQuestion()">上一題</button>
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">下一題</button>
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="goHome()">返回首頁</button>
+          <button class="btn btn-danger" onclick="submitQuiz()">交卷結算</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果畫面 -->
+    <section id="result-view" class="card hidden">
+      <div class="result-score">
+        <p id="result-subtitle">測驗完成</p>
+        <div class="big" id="result-score-text">0 分</div>
+        <p id="result-detail-text"></p>
+      </div>
+      <div class="actions" style="margin-top:0; margin-bottom:20px;">
+        <button class="btn btn-primary" onclick="goHome()">返回首頁</button>
+        <button class="btn btn-secondary" onclick="openWrongBank()">前往錯題複習庫</button>
+      </div>
+      <div id="result-review-list"></div>
+    </section>
+
+    <!-- 錯題複習庫 -->
+    <section id="wrong-view" class="card hidden">
+      <div class="quiz-header">
+        <h2>錯題複習庫</h2>
+        <span id="wrong-bank-summary">共 0 題</span>
+      </div>
+      <div class="actions" style="margin-top:0; margin-bottom:20px;">
+        <div>
+          <button class="btn btn-primary" id="retry-wrong-btn" onclick="startQuiz('wrong')">重練錯題</button>
+          <button class="btn btn-secondary" onclick="goHome()">返回首頁</button>
+        </div>
+        <button class="btn btn-danger" onclick="clearWrongBank()">清空錯題庫</button>
+      </div>
+      <div id="wrong-list"></div>
+    </section>
+
+    <footer>
+      APMA 一般專案經理 (CGPM) 模擬試題練習工具｜可離線使用，亦可直接部署至 GitHub Pages / Netlify
+    </footer>
+  </div>
+
+  <script>
+    const QUESTION_BANK = [
+      { id: 1, q: "有關專案的授權何者正確?", options: ["A. 公開口頭授權", "B. 正式書面授權", "C. 正式口頭配合非正式書面", "D. 以上皆非"], ans: 1, note: "專案需透過正式書面授權（如專案授權書/章程）啟動。" },
+      { id: 2, q: "PDM和 ADM 的差別?", options: ["A. PDM 可表示一種順序關係", "B. ADM 可表示四種順序關係", "C. ADM 有虛活動", "D. PDM 沒有滯後關係"], ans: 2, note: "ADM (AOA) 需要使用虛活動來表達邏輯相依關係。" },
+      { id: 3, q: "S型曲線是指?", options: ["A. 專案的計劃值曲線", "B. 專案的實際值曲線", "C. 專案的挣值曲線", "D. 以上皆非"], ans: 0, note: "累積計劃值 (PV) 曲線通常呈現 S 型。" },
+      { id: 4, q: "人力資源規劃的關係人分析是希望了解?", options: ["A. 責任關係", "B. 工作順序", "C. 訓練需求", "D. 以上皆非"], ans: 0, note: "用以釐清各關係人對專案的責任與權責關係。" },
+      { id: 5, q: "二年的營建專案計劃書沒有分析天氣的影響,這是?", options: ["A. 假設沒有颱風", "B. 颱風沒有影響", "C. 接受颱風影響", "D. 以上皆是"], ans: 0, note: "未納入分析通常隱含了『假設不會發生』的前提。" },
+      { id: 6, q: "有關專案的說明,何者不正確?", options: ["A. 儘量使用專職人員", "B. 儘量使用兼職人員", "C. 可以完成專案的情況下,人員越少越好", "D. 儘量使用技術能力高的人"], ans: 1, note: "兼職人員容易分散精力且增加溝通與協調成本。" },
+      { id: 7, q: "專案團體公約是指?", options: ["A. 被鼓勵的行為", "B. 被禁止的行為", "C. 以上皆是", "D. 以上皆非"], ans: 2, note: "團隊公約同時規範團隊成員被鼓勵與被禁止的行為。" },
+      { id: 8, q: "如果匯率不變,專案成本估計要2億,匯率不變是?", options: ["A. 假設", "B. 限制", "C. 估計的基礎", "D. 以上皆非"], ans: 0, note: "在尚未確定情況下作為估計前提的條件稱為假設。" },
+      { id: 9, q: "決策樹分析主要用於?", options: ["A. 風險規劃", "B. 定性風險分析", "C. 定量風險分析", "D. 風險因應"], ans: 2, note: "決策樹分析與期望貨幣價值 (EMV) 屬於定量風險分析工具。" },
+      { id: 10, q: "工作授權系統是?", options: ["A. 授權什麼事情何時做", "B. 授權什麼事情由誰做", "C. 授權誰在什麼時候做", "D. 授權什麼事情如何做"], ans: 0, note: "確保工作在正確的時間與順序下被執行。" },
+      { id: 11, q: "為客戶設計建造遊艇,專利權歸誰?", options: ["A. 客戶", "B. 造船廠", "C. 依合約", "D. 以上皆非"], ans: 2, note: "智慧財產權與專利權歸屬應依雙方簽訂之合約約定。" },
+      { id: 12, q: "專案執行過程的績效審查是針對?", options: ["A. 每個專案成員", "B. 每個工作包", "C. 每個活動", "D. 以上皆是"], ans: 1, note: "工作包是監控與績效審查的基本管理單位。" },
+      { id: 13, q: "自由浮時是指?", options: ["A. 不影響專案完成的寬裕時間", "B. 不影響後續活動最早開始的寬裕時間", "C. 不影響前置活動最晚結束的寬裕時間", "D. 以上皆非"], ans: 1, note: "自由浮時 (Free Float) 是不延誤後續活動最早開始時間 (ES) 的餘裕。" },
+      { id: 14, q: "一個工作包成本1500,完成三分之二花費1200,則成本偏差為?", options: ["A. +300", "B. -300", "C. +200", "D. -200"], ans: 3, note: "EV = 1500 × (2/3) = 1000，AC = 1200，CV = EV - AC = -200。" },
+      { id: 15, q: "專案的工作授權系統是使用於什麼階段?", options: ["A. 發起", "B. 規劃", "C. 執行", "D. 控制"], ans: 2, note: "工作授權系統主要在執行階段用來正式啟動各項工作。" },
+      { id: 16, q: "一般來說,隨著專案的進行,專案經理介入團隊的程度?", options: ["A. 越來越多", "B. 越來越少", "C. 早期多、中期少、後期多", "D. 早期少、中期多、後期少"], ans: 1, note: "隨著團隊進入成熟與運作期，專案經理可逐漸授權減少介入。" },
+      { id: 17, q: "EV 小於PV,但是大於AC,代表?", options: ["A. 管理有問題", "B. 進度有問題", "C. 成本有問題", "D. 預算有問題"], ans: 1, note: "EV < PV 代表進度落後；EV > AC 代表成本低於預算。" },
+      { id: 18, q: "專案成員人格特質不同所引起的專案衝突是?", options: ["A. 無益於專案的績效", "B. 有害於專案的績效", "C. 無害於專案的績效", "D. 有益於專案的績效"], ans: 1, note: "情緒或人格特質衝突通常會消耗能量，有害於專案績效。" },
+      { id: 19, q: "計算最低成本(should cost)的目的是?", options: ["A. 檢驗廠商有無灌水", "B. 檢驗供應商否了解 RFQ", "C. 檢驗廠商是否了解 SOW", "D. 以上皆是"], ans: 3, note: "獨立估價有助於驗證廠商報價合理性與是否正確理解需求。" },
+      { id: 20, q: "以下的哪種情況發生時,特別需要監督風險?", options: ["A. 品質變更", "B. 成本變更", "C. 進度變更", "D. 範圍變更"], ans: 3, note: "範圍變更往往會帶來新的不確定性與連鎖風險。" },
+      { id: 21, q: "專案成員的績效問題最好以何種方法處理?", options: ["A. 正式書面", "B. 正式口頭", "C. 非正式書面", "D. 非正式口頭"], ans: 3, note: "初期處理個人績效問題宜先以非正式口頭私下溝通。" },
+      { id: 22, q: "專案目標?", options: ["A. 不能變更", "B. 可以變更", "C. 硬性目標可以變更,軟性目標不能變更", "D. 軟性目標可以變更,硬性目標不能變更"], ans: 1, note: "在經過正式變更控制程序核准後，專案目標是可以變更的。" },
+      { id: 23, q: "專案小組的績效問題最好以何種方法處理?", options: ["A. 正式書面", "B. 正式口頭", "C. 非正式書面", "D. 非正式口頭"], ans: 1, note: "對整個小組的績效檢討與指示，宜採用正式口頭會議溝通。" },
+      { id: 24, q: "變更管制系統不包括?", options: ["A. 委員會", "B. 程序", "C. 表單", "D. 測試"], ans: 3, note: "變更管制系統包含變更管制委員會 (CCB)、流程與表單。" },
+      { id: 25, q: "專案行政結束的主要目的是?", options: ["A. 評估專案績效", "B. 評估人員績效", "C. 留存經驗教訓", "D. 以上皆是"], ans: 3, note: "行政結束涵蓋績效評估、歸檔與經驗教訓留存。" },
+      { id: 26, q: "專案授權書的主要目的是?", options: ["A. 人員管制", "B. 責任指派", "C. 促進溝通", "D. 借調資源"], ans: 1, note: "專案授權書正式賦予專案經理權限與責任。" },
+      { id: 27, q: "專案經理的必備能力何者不包括?", options: ["A. 領導能力", "B. 溝通能力", "C. 談判能力", "D. 說服能力"], ans: 3, note: "在 APMA 題庫中，標準答案為 D（說服能力）。" },
+      { id: 28, q: "專案經理不需要的人格特質是?", options: ["A. 做事透明", "B. 風趣", "C. 敏銳", "D. 忠誠"], ans: 1, note: "風趣是加分項，而非專案經理必須具備的人格特質。" },
+      { id: 29, q: "專案的經濟可行性分析要考慮?", options: ["A. 利率", "B. 折舊", "C. 通貨膨脹率", "D. 以上皆是"], ans: 3, note: "財務與經濟可行性評估皆需考量利率、折舊與通膨。" },
+      { id: 30, q: "何者不是限制理論所認為的人性上的現象?", options: ["A. 臨時抱佛腳", "B. 高估活動工時", "C. 低估活動工時", "D. 提早完成不會報告"], ans: 2, note: "關鍵鏈 (CCPM) 認為人們傾向高估工時、學生症候群與提早完成不回報。" },
+      { id: 31, q: "有關風險辨識何者正確?", options: ["A. 專案全程實施", "B. 專案初期實施", "C. 專案中期實施", "D. 專案末期實施"], ans: 0, note: "風險辨識是一個持續疊代的過程，貫穿專案全程。" },
+      { id: 32, q: "RBS 是?", options: ["A. 工作分解結構", "B. 組織分解結構", "C. 資訊分解結構", "D. 風險分解結構"], ans: 3, note: "RBS 為 Risk Breakdown Structure（風險分解結構）。" },
+      { id: 33, q: "使用非線性風險衡量尺度的目的是為了?", options: ["A. 計算方便", "B. 提高精確度", "C. 凸顯高風險", "D. 降低風險損失"], ans: 2, note: "非線性尺度能讓高機率或高衝擊的風險分數更突出。" },
+      { id: 34, q: "專案的人力可以從何而來?", options: ["A. 內部借調", "B. 外部招募", "C. 外包", "D. 以上皆是"], ans: 3, note: "人力來源包含內部調動、招募與外包委辦。" },
+      { id: 35, q: "人力負荷圖是?", options: ["A. 柏拉圖", "B. 直方圖", "C. 甘特圖", "D. 要因圖"], ans: 1, note: "資源負荷圖通常以資源直方圖呈現各期間的人力需求。" },
+      { id: 36, q: "規劃合約時的專家諮詢通常是指?", options: ["A. 有經驗的專案經理", "B. 有經驗的部門經理", "C. 律師", "D. 以上皆是"], ans: 3, note: "合約規劃常需專案、業務與法務專家的共同意見。" },
+      { id: 37, q: "比較可以精確估計專案間接成本的方法是?", options: ["A. 類比法", "B. 由下往上估計", "C. 完成量估計法", "D. 作業基礎成本制"], ans: 3, note: "作業基礎成本制 (ABC) 能較精確分攤間接成本。" },
+      { id: 38, q: "下列順序何者正確?", options: ["A. 組合管理→大型專案→專案→子專案→工作包", "B. 大型專案→組合管理→專案→子專案→工作包", "C. 型態管理→大型專案→專案→子專案→工作包", "D. 大型專案→型態管理→專案→子專案→工作包"], ans: 0, note: "層級由大到小為：組合管理 > 大型專案 > 專案 > 子專案 > 工作包。" },
+      { id: 39, q: "下列順序何者正確?", options: ["A. 需求→目標→範圍", "B. 目標→WBS→範圍", "C. 需求→範圍→WBS", "D. 目標→OBS→WBS"], ans: 2, note: "先蒐集需求，界定範圍，再展開為 WBS。" },
+      { id: 40, q: "發生機率高但是衝擊小的風險應該如何處理?", options: ["A. 躲避風險", "B. 降低風險", "C. 轉移風險", "D. 接受風險"], ans: 1, note: "高機率低衝擊通常採取降低（減輕）風險發生機率的方式。" },
+      { id: 41, q: "研究專案產品的精密度,以決定執行的方法是在進行?", options: ["A. 品質規劃", "B. 品質保證", "C. 品質管制", "D. 以上皆是"], ans: 0, note: "決定品質標準與執行方法屬於品質規劃階段。" },
+      { id: 42, q: "沒有技術問題的工作說明應該要?", options: ["A. 中等詳細到非常詳細", "B. 粗略到中等詳細", "C. 非常詳細", "D. 以上皆是"], ans: 1, note: "技術明確、風險較低的工作說明，可維持粗略到中等詳細度。" },
+      { id: 43, q: "有關工作說明(SOW)何者有錯?", options: ["A. 和合約有關的工作", "B. 和外包有關的工作", "C. 和高層有關的工作", "D. 以上皆是"], ans: 2, note: "SOW 主要用於界定專案/採購合約或外包的工作範圍。" },
+      { id: 44, q: "成本估計需要知道?", options: ["A. 資源可用性", "B. 工作分解結構", "C. 專案進度", "D. 以上皆是"], ans: 3, note: "成本估算需結合 WBS、資源狀況與時程進度。" },
+      { id: 45, q: "資源拉平的目的是為了?", options: ["A. 平衡資源的需求", "B. 平衡資源的供給", "C. 以上皆是", "D. 以上皆非"], ans: 0, note: "資源拉平 (Resource Leveling) 主要用來平滑化資源需求高峰。" },
+      { id: 46, q: "範圍基準不包括?", options: ["A. 範圍說明", "B. WBS", "C. WBS 辭典", "D. SOW"], ans: 3, note: "範圍基準包含：專案範圍說明書、WBS 與 WBS 辭典。" },
+      { id: 47, q: "談判時提醒對方自己要搭3點的班機,這是什麼談判技巧?", options: ["A. 轉移話題", "B. 時間期限", "C. 授權有限", "D. 合理化"], ans: 1, note: "刻意營造時間壓力屬於『時間期限 (Deadline)』技巧。" },
+      { id: 48, q: "促進專案的溝通何者錯誤?", options: ["A. 接收者關心溝通的訊息", "B. 傳送者了解非口頭技巧的重要", "C. 傳送者關心溝通的訊息", "D. 以上皆非"], ans: 3, note: "A、B、C 三者皆有助於促進專案溝通。" },
+      { id: 49, q: "工作授權系統的目的是?", options: ["A. 避免多做", "B. 授權工作給個人", "C. 授權工作給小組", "D. 以上皆是"], ans: 3, note: "工作授權系統確保工作依序執行、避免範圍潛變與未授權工作。" },
+      { id: 50, q: "不開車改搭捷運,還會遲到的風險是?", options: ["A. 二次風險", "B. 殘留風險", "C. 次要風險", "D. 以上皆是"], ans: 1, note: "採取因應措施後仍剩下的風險稱為殘留風險 (Residual Risk)。" },
+      { id: 51, q: "不開車如果改搭捷運,反而發生事故的風險是?", options: ["A. 二次風險", "B. 殘留風險", "C. 次要風險", "D. 以上皆是"], ans: 0, note: "因採取風險因應措施而直接產生的新風險稱為二次風險 (Secondary Risk)。" },
+      { id: 52, q: "專案的績效不是指?", options: ["A. 管理績效", "B. 產品績效", "C. 風險績效", "D. 品質績效"], ans: 2, note: "一般不將風險單獨稱為風險績效。" },
+      { id: 53, q: "專案應該定期預測?", options: ["A. 完工總預算", "B. 完工總時間", "C. 完工總成本", "D. 完工總花費"], ans: 2, note: "定期預測完工總成本 (EAC) 與完工時間。" },
+      { id: 54, q: "有關專案的里程碑,何者正確?", options: ["A. 工期固定", "B. 工期不固定", "C. 沒有工期", "D. 工期無限"], ans: 2, note: "里程碑是一個時間點標記，本身沒有工期 (Duration = 0)。" },
+      { id: 55, q: "你是大陸建廠專案的專案經理,供應商不能準時交貨是常態,這是?", options: ["A. 專案所處的環境", "B. 專案的主要風險", "C. 專案超支的原因", "D. 以上皆非"], ans: 0, note: "當地供應鏈的常態狀況屬於專案的外部環境因素。" },
+      { id: 56, q: "專案成員集中辦公的目的是為了?", options: ["A. 促進溝通", "B. 團隊建立", "C. 培養士氣", "D. 以上皆非"], ans: 0, note: "集中辦公 (Co-location) 最直接的目的是促進面對面溝通。" },
+      { id: 57, q: "林協理有權決定專案的預算,但是很忙,應該如何和他溝通?", options: ["A. 依照標準溝通程序處理", "B. 被動提供專案相關訊息", "C. 主動提供專案相關訊息", "D. 以上皆非"], ans: 2, note: "對高權力忙碌的關鍵關係人，應主動、精簡地提供關鍵資訊。" },
+      { id: 58, q: "柏拉圖原理是指?", options: ["A. 小部份問題來自大多數原因", "B. 小部份原因造成大多數問題", "C. 大部份問題來自大多數原因", "D. 大部份原因造成大多數問題"], ans: 1, note: "即 80/20 法則：約 20% 的關鍵原因造成 80% 的問題。" },
+      { id: 59, q: "專案控制階段發現品質小瑕疵,影響未知,專案經理應該?", options: ["A. 核准通過因為影響未知", "B. 召開專案會議檢討原因", "C. 向高層報告由他們決定", "D. 以上皆是"], ans: 1, note: "應先召開會議分析原因與影響範圍，不可輕易放行。" },
+      { id: 60, q: "何者最好使用正式書面溝通?", options: ["A. 授權書", "B. 計劃書", "C. 變更要求", "D. 以上皆是"], ans: 3, note: "重要基準文件、授權與變更要求皆需正式書面留存。" },
+      { id: 61, q: "在大陸的專案人員與台灣的專案經理溝通應該儘量使用?", options: ["A. 正式書面", "B. 正式口頭", "C. 非正式書面", "D. 非正式口頭"], ans: 0, note: "跨地區溝通為避免誤解，建議多採用正式書面確認。" },
+      { id: 62, q: "專案溝通模式不包括哪一個?", options: ["A. 發送者", "B. 接收者", "C. 媒介", "D. 噪音"], ans: 3, note: "在 APMA 模擬題答案中，標準答案為 D（噪音常被視為干擾因素）。" },
+      { id: 63, q: "辦公室搬遷過程,不能影響客戶的服務品質,這是專案的?", options: ["A. 假設", "B. 限制", "C. 風險", "D. 議題"], ans: 1, note: "不可違反的條件與底線屬於專案的限制 (Constraint)。" },
+      { id: 64, q: "360 度回饋是用在?", options: ["A. 績效評估", "B. 問題解決", "C. 議題處理", "D. 以上皆是"], ans: 0, note: "360 度回饋是常見的多元績效評估方式。" },
+      { id: 65, q: "最不會造成專案衝突來源的是?", options: ["A. 專案順序", "B. 資源使用", "C. 個性差異", "D. 技術意見"], ans: 2, note: "專案中最常見的衝突來源是時程、優先順序與資源，個性差異最少。" },
+      { id: 66, q: "你是國家大型衛星計劃的八個專案經理之一,你在進度一半的時候發現部份研究數據被人竄改過,但是影響不會太大,你的最好做法是?", options: ["A. 為了和諧不反應", "B. 專案會議中提出", "C. 向組織高層反應", "D. 以上皆是"], ans: 2, note: "數據竄改涉及誠信與重大品質/法律問題，必須向高層回報。" },
+      { id: 67, q: "以下何者會引發風險?", options: ["A. 成本增加", "B. 時程增加", "C. 範圍增加", "D. 以上皆是"], ans: 3, note: "三重限制（成本、時程、範圍）的變動皆會引發新風險。" },
+      { id: 68, q: "某專案活動3個人做要10天,那麼再增加3個人,以下何者是最可能的完工時間?", options: ["A. 4天", "B. 5天", "C. 6天", "D. 以上皆是"], ans: 2, note: "增加人力會增加溝通成本，完工時間通常無法等比例減半（多於5天）。" },
+      { id: 69, q: "如果CPI等於SPI,表示什麼?", options: ["A. 計劃值等於挣值", "B. 計劃值等於實際值", "C. 挣值等於實際值", "D. 以上皆非"], ans: 1, note: "CPI = EV/AC，SPI = EV/PV，當兩者相等時，AC = PV。" },
+      { id: 70, q: "專案團隊跟高層簡報進度時適合使用?", options: ["A. 網路圖", "B. 甘特圖", "C. 里程碑圖", "D. 以上皆是"], ans: 2, note: "高層通常關注重大節點，最適合使用簡明的里程碑圖。" },
+      { id: 71, q: "哪一種專案經理的職位不會因專案解散而消失?", options: ["A. 平衡型矩陣專案組織", "B. 強矩陣專案組織", "C. 矩陣型專案組織", "D. 虛擬型專案組織"], ans: 1, note: "強矩陣組織設有專職的專案經理部門，不隨單一專案結束而解散。" },
+      { id: 72, q: "檢討專案經驗教訓的目的是?", options: ["A. 評估這個專案團隊的績效", "B. 做為後續專案團隊的參考", "C. 人員升遷以及獎賞的依據", "D. 以上皆是"], ans: 1, note: "經驗教訓 (Lessons Learned) 主要目的是作為組織資產供未來參考。" },
+      { id: 73, q: "專案結束之後的績效審查是針對?", options: ["A. 每個專案成員", "B. 每個工作包", "C. 每個活動", "D. 以上皆是"], ans: 0, note: "專案結束時需針對成員表現進行考核與回饋。" },
+      { id: 74, q: "合約結束的主要先決條件是?", options: ["A. 客戶高度滿意", "B. 所有爭議解決", "C. 產品允收通過", "D. 以上皆非"], ans: 2, note: "產品/服務完成交付並通過正式驗收 (允收) 是結束合約的關鍵條件。" },
+      { id: 75, q: "專案的回收年限是指?", options: ["A. 淨現值為零的年份", "B. 現金流量為零的年份", "C. 折現現金流量由負轉正的年份", "D. 以上皆非"], ans: 2, note: "累計折現現金流量由負轉正的時間點即為回收年限。" },
+      { id: 76, q: "以下何者比較不正確?", options: ["A. 專案有時會重複", "B. 專案有開始和結束時間", "C. 專案有資源限制", "D. 專案有預定目標"], ans: 0, note: "專案具有獨特性與暫時性，不會完全重複。" },
+      { id: 77, q: "專案關係人意見不同時,應該以誰的意見為主?", options: ["A. 發起人,因為他發出專案授權書", "B. 高層,因為他是專案最終決策者", "C. 專案經理,因為他負責管理專案", "D. 客戶,因為他是專案產品使用者"], ans: 3, note: "專案的最終目的是滿足客戶需求，實務上優先考量客戶意見。" },
+      { id: 78, q: "豐田汽車的及時管理是指?", options: ["A. 零庫存", "B. 零缺點", "C. 零時差", "D. 以上皆非"], ans: 0, note: "Just-In-Time (JIT) 核心目標是消除浪費、達成零庫存。" },
+      { id: 79, q: "專案經理的能力,何者較重要?", options: ["A. 技術能力", "B. 管理能力", "C. 控制能力", "D. 以上皆非"], ans: 1, note: "專案經理首重整合與管理能力，而非單一技術專業。" },
+      { id: 80, q: "專案管理成熟度是指?", options: ["A. 個人專案管理能力", "B. 組織專案管理能力", "C. 組織專案管理制度", "D. 個人專案管理經驗"], ans: 1, note: "衡量的是『組織』整體執行專案管理的能力與水準。" },
+      { id: 81, q: "網路圖算出專案的要徑為20個月,代表?", options: ["A. 資源充足下專案的總長為20個月", "B. 資源不足下專案的總長為20個月", "C. 資源拉平下專案的總長為20個月", "D. 以上皆非"], ans: 0, note: "要徑法 (CPM) 預設在資源充足無限制下計算最短總工期。" },
+      { id: 82, q: "壓縮專案工期何者正確?", options: ["A. 工期短者先壓縮", "B. 風險低者先壓縮", "C. 成本低者先壓縮", "D. 範圍少者先壓縮"], ans: 2, note: "趕工 (Crashing) 應優先從要徑上單位壓縮成本最低的活動著手。" },
+      { id: 83, q: "專案在哪個階段可以比較準確估計時間和成本?", options: ["A. 發起", "B. 規劃", "C. 執行", "D. 控制"], ans: 1, note: "規劃階段已完成 WBS 與詳細活動估算，準確度大幅提高。" },
+      { id: 84, q: "以下何者正確?", options: ["A. 品質管理必須在專案規劃過程實施", "B. 品質管理必須在專案執行過程實施", "C. 品質管理必須在專案控制過程實施", "D. 品質管理必須在專案全部過程實施"], ans: 3, note: "品質管理貫穿規劃、保證與管制，必須在全程實施。" },
+      { id: 85, q: "客戶的主要責任是?", options: ["A. 說明產品功能", "B. 說明專案需求", "C. 指定聯絡窗口", "D. 授權專案進行"], ans: 1, note: "客戶最主要的責任是清楚說明其專案需求。" },
+      { id: 86, q: "用以顯示各時間段內專案資源需求水準的圖稱為:", options: ["A. 資源甘特圖", "B. 計畫評核術圖", "C. 時間序列圖", "D. 資源直方圖"], ans: 3, note: "資源直方圖 (Resource Histogram) 用來呈現各時段資源需求量。" },
+      { id: 87, q: "專案目標要?", options: ["A. 明確、可衡量、可指派、彈性、有期限", "B. 明確、可調整、可指派、實際、有期限", "C. 明確、可衡量、可達成、實際、有期限", "D. 明確、可調整、可達成、彈性、有期限"], ans: 2, note: "符合 SMART 原則：Specific, Measurable, Achievable, Realistic, Time-bound。" },
+      { id: 88, q: "一個專案經理參考歷史資料來估計活動工時,指的是?", options: ["A. 統計估計", "B. 類比估計", "C. 模擬估計", "D. 參數估計"], ans: 1, note: "利用過去類似專案的歷史資訊進行估算稱為類比估計。" },
+      { id: 89, q: "虛活動是?", options: ["A. 連結兩個活動的前後關係", "B. 專案活動之一,可以有工時", "C. 專案活動之一,不可有工時", "D. 以上皆是"], ans: 0, note: "虛活動不消耗時間與資源，僅用來維持網路圖的邏輯關係。" },
+      { id: 90, q: "活動工時儲備是為了?", options: ["A. 彌補估計的不準確", "B. 應付專案的風險", "C. 處理工時的低估", "D. 以上皆是"], ans: 1, note: "應急/工時儲備主要是用來因應已識別的專案風險。" },
+      { id: 91, q: "有關 AOA 何者正確?", options: ["A. 有四種順序關係", "B. 有虛活動", "C. 節點代表活動", "D. 以上皆是"], ans: 1, note: "AOA (箭線圖) 以箭線代表活動，且需要虛活動。" },
+      { id: 92, q: "專案的要徑是指?", options: ["A. 專案可以完成的最長時間", "B. 專案可以完成的最短時間", "C. 網路圖的最短路徑", "D. 以上皆非"], ans: 1, note: "要徑是網路圖中最長的路徑，代表專案可完成的最短時間。" },
+      { id: 93, q: "專案隨時程進展逐步規劃詳細的做法,稱為?", options: ["A. 漸進式規劃", "B. 滾浪式規劃", "C. 滾動式規劃", "D. 潛進式規劃"], ans: 2, note: "Rolling Wave Planning 中文常譯為滾動式規劃。" },
+      { id: 94, q: "RAM是?", options: ["A. 人員指派矩陣", "B. 責任指派矩陣", "C. 資源指派矩陣", "D. 風險指派矩陣"], ans: 1, note: "RAM = Responsibility Assignment Matrix（責任指派矩陣）。" },
+      { id: 95, q: "工作分解結構的最底層是?", options: ["A. 規劃包", "B. 管制包", "C. 工作包", "D. 控制包"], ans: 2, note: "WBS 的最底層元素稱為工作包 (Work Package)。" },
+      { id: 96, q: "以下針對專案範圍的說明何者正確?", options: ["A. 範圍是一種可量化的目標", "B. 訂定範圍需要符合 SMART 原則", "C. 範圍確定之後才能展開成專案目標", "D. 以上皆非"], ans: 3, note: "SMART 用於目標，且通常是先有目標再界定範圍。" },
+      { id: 97, q: "專案經理有權處理的是何種儲備?", options: ["A. 緊急儲備", "B. 管理儲備", "C. 成本儲備", "D. 進度儲備"], ans: 0, note: "緊急儲備 (應急儲備) 用於已知風險，專案經理通常有權動用。" },
+      { id: 98, q: "以下何者正確?", options: ["A. 人員訓練在專案過程全程實施", "B. 採購管理在專案過程全程實施", "C. 團隊建設在專案過程全程實施", "D. 以上皆是"], ans: 2, note: "團隊建設需要貫穿專案全程以維持凝聚力與士氣。" },
+      { id: 99, q: "專案經理的一個好習慣是?", options: ["A. 經常帶頭加班", "B. 寫專案日誌", "C. 鼓勵溝通", "D. 以上皆是"], ans: 1, note: "養成記錄專案日誌的習慣有助於追蹤決策與問題。" },
+      { id: 100, q: "使用手機簡訊是?", options: ["A. 正式書面溝通", "B. 非正式書面溝通", "C. 印出來是正式書面溝通", "D. 以上皆非"], ans: 1, note: "簡訊、Email、即時通訊等通常屬於非正式書面溝通。" },
+      { id: 101, q: "施工前要申請執照,但是時間無法控制,這是什麼?", options: ["A. 強制相依", "B. 外部相依", "C. 自由相依", "D. 以上皆是"], ans: 1, note: "涉及專案團隊無法控制的外部單位（如政府核發執照）屬於外部相依。" },
+      { id: 102, q: "專案執行過程有安全問題時,專案經理應該如何處理?", options: ["A. 替負責人員保險", "B. 進行更多的訓練", "C. 提供不安全獎金", "D. 找出原因並改善"], ans: 3, note: "發生安全問題首重找出根本原因並立即改善。" },
+      { id: 103, q: "挣值管理以何者為最小單位?", options: ["A. 任務包", "B. 規劃包", "C. 工作包", "D. 以上皆是"], ans: 2, note: "掙值管理 (EVM) 通常以工作包作為計算與追蹤的最小單位。" },
+      { id: 104, q: "有關專案的要徑,何者正確?", options: ["A. 專案要徑可能很多條", "B. 專案要徑可能會改變", "C. 專案要徑至少一條", "D. 以上皆是"], ans: 3, note: "以上三個敘述皆為要徑的重要特性。" },
+      { id: 105, q: "CPI=0.85代表?", options: ["A. 進度績效只有85%", "B. 成本績效只有15%", "C. 成本績效只有85%", "D. 進度績效只有15%"], ans: 2, note: "CPI 為成本績效指標，0.85 表示每花 1 元只創造 0.85 元的價值。" },
+      { id: 106, q: "有關專案的人身安全問題,何者應該優先處理?", options: ["A. 加強訓練", "B. 加強保護", "C. 加倍保險", "D. 加倍獎金"], ans: 1, note: "人身安全應以立即加強防護措施為最優先。" },
+      { id: 107, q: "有關趕工何者正確?", options: ["A. 就是快速跟進", "B. 從要徑趕工", "C. 從非要徑趕工", "D. 以上皆非"], ans: 1, note: "只有壓縮要徑上的活動才能縮短專案總工期。" },
+      { id: 108, q: "馬拉松選手全部跑完之後運動會就結束,這是什麼關係?", options: ["A. SS", "B. SF", "C. FF", "D. FS"], ans: 2, note: "前項完成後，後項才能完成，屬於完成-完成 (Finish-to-Finish) 關係。" },
+      { id: 109, q: "PV=500, EV=600, AC=800, CPI=?", options: ["A. 0.55", "B. 0.65", "C. 0.75", "D. 以上皆非"], ans: 2, note: "CPI = EV / AC = 600 / 800 = 0.75。" },
+      { id: 110, q: "何者不能促進團隊力量的發揮?", options: ["A. 人員訓練", "B. 績效獎勵", "C. 團康活動", "D. 鼓勵休假"], ans: 3, note: "鼓勵休假屬於個人休息福利，較不直接促進團隊凝聚力。" },
+      { id: 111, q: "專案的包商試圖賄賂影響你的採購決定,你應如何處置?", options: ["A. 詢問企圖", "B. 直接拒絕", "C. 視情況決定", "D. 和上級報告"], ans: 1, note: "面對賄賂應秉持職業道德立即直接拒絕。" },
+      { id: 112, q: "專案成員有20人時,溝通管道有幾個?", options: ["A. 100", "B. 150", "C. 190", "D. 210"], ans: 2, note: "公式：N(N-1)/2 = 20 × 19 / 2 = 190。" },
+      { id: 113, q: "挣值管理的最主要工作是決定?", options: ["A. 成本", "B. 預算", "C. 完成量", "D. 以上皆是"], ans: 2, note: "EVM 最核心的工作是客觀衡量已完成工作量 (EV)。" },
+      { id: 114, q: "關係人的管理是指?", options: ["A. 確認他們的需求", "B. 管理他們的需求", "C. 聽取他們的回饋", "D. 以上皆是"], ans: 3, note: "關係人管理涵蓋辨識、確認與管理期望並持續溝通回饋。" },
+      { id: 115, q: "以下何者不是說明專案的成本基準線?", options: ["A. 計劃值", "B. S型曲線", "C. 挣值", "D. 以上皆非"], ans: 2, note: "成本基準線是累積的計劃值 (PV) S 型曲線，不包含實際的掙值 (EV)。" },
+      { id: 116, q: "專案經理對變更的基本態度應該是?", options: ["A. 只要有利客戶就變更", "B. 只要有利專案就變更", "C. 避免沒有必要的變更", "D. 以上皆非"], ans: 2, note: "專案經理應避免沒有必要的變更，以維持基準穩定。" },
+      { id: 117, q: "LCD 研發專案一次進貨10萬個彩色濾光片(color filter),專案成員應如何決定是否允收?", options: ["A. 抽樣", "B. 試用", "C. 模擬", "D. 以上皆是"], ans: 0, note: "大量進貨的品管檢驗通常採用統計抽樣法。" },
+      { id: 118, q: "專案管理過程的最後一個動作是?", options: ["A. 評估報告", "B. 人員歸建", "C. 設施復原", "D. 以上皆非"], ans: 1, note: "在所有結案作業完成後，將團隊成員釋放並歸建原部門。" },
+      { id: 121, q: "灑水之後三小時才能施工,這三小時是指什麼?", options: ["A. 後緩", "B. 拖遲", "C. 延後", "D. 以上皆非"], ans: 0, note: "必須等待的滯後時間 (Lag) 在本題庫中稱為後緩。" }
+    ];
+
+    const STORAGE_KEY = "apma_cgpm_wrong_ids_v1";
+    const TIME_LIMIT_SECONDS = 60 * 60; // 60 分鐘
+
+    let currentQuestions = [];
+    let currentAnswers = {};
+    let currentIndex = 0;
+    let currentMode = "quick";
+    let timerInterval = null;
+    let remainingSeconds = TIME_LIMIT_SECONDS;
+
+    function getWrongIds() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveWrongIds(ids) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(ids)]));
+      updateWrongCountUI();
+    }
+
+    function updateWrongCountUI() {
+      const count = getWrongIds().length;
+      document.getElementById("wrong-count").textContent = count;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showView(viewId) {
+      ["home-view", "quiz-view", "result-view", "wrong-view"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      remainingSeconds = TIME_LIMIT_SECONDS;
+      const badge = document.getElementById("timer-badge");
+      const text = document.getElementById("timer-text");
+      badge.style.display = "flex";
+      badge.classList.remove("warning");
+      text.textContent = formatTime(remainingSeconds);
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        text.textContent = formatTime(Math.max(0, remainingSeconds));
+        if (remainingSeconds <= 300) {
+          badge.classList.add("warning");
+        }
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          alert("時間到！系統將自動為您交卷。");
+          submitQuiz();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      document.getElementById("timer-badge").style.display = "none";
+    }
+
+    function startQuiz(mode) {
+      currentMode = mode;
+      currentAnswers = {};
+      currentIndex = 0;
+
+      if (mode === "quick") {
+        currentQuestions = shuffle(QUESTION_BANK).slice(0, 10);
+        document.getElementById("quiz-mode-label").textContent = "10 題快速測驗";
+      } else if (mode === "full") {
+        currentQuestions = shuffle(QUESTION_BANK).slice(0, 50);
+        document.getElementById("quiz-mode-label").textContent = "50 題模擬測驗";
+      } else if (mode === "wrong") {
+        const wrongIds = getWrongIds();
+        if (wrongIds.length === 0) {
+          alert("目前錯題複習庫是空的！");
+          return;
+        }
+        currentQuestions = shuffle(QUESTION_BANK.filter(q => wrongIds.includes(q.id)));
+        document.getElementById("quiz-mode-label").textContent = "錯題複習測驗";
+      }
+
+      showView("quiz-view");
+      startTimer();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById("quiz-progress-text").textContent = `第 ${currentIndex + 1} / ${total} 題`;
+      document.getElementById("progress-fill").style.width = `${((currentIndex + 1) / total) * 100}%`;
+      document.getElementById("question-text").textContent = `${currentIndex + 1}. ${q.q}`;
+
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn" + (currentAnswers[q.id] === idx ? " selected" : "");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          currentAnswers[q.id] = idx;
+          renderQuestion();
+        };
+        container.appendChild(btn);
+      });
+
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").textContent = currentIndex === total - 1 ? "完成作答" : "下一題";
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      stopTimer();
+      const total = currentQuestions.length;
+      let correctCount = 0;
+      const wrongIdsSet = new Set(getWrongIds());
+
+      const reviewList = document.getElementById("result-review-list");
+      reviewList.innerHTML = "";
+
+      currentQuestions.forEach((q, idx) => {
+        const userAns = currentAnswers[q.id];
+        const isCorrect = userAns === q.ans;
+
+        if (isCorrect) {
+          correctCount++;
+          if (currentMode === "wrong") {
+            wrongIdsSet.delete(q.id);
+          }
+        } else {
+          wrongIdsSet.add(q.id);
+        }
+
+        const item = document.createElement("div");
+        item.className = `review-item ${isCorrect ? "correct" : "wrong"}`;
+        const userText = userAns !== undefined ? q.options[userAns] : "未作答";
+        const correctText = q.options[q.ans];
+
+        item.innerHTML = `
+          <h4><span class="badge ${isCorrect ? "badge-ok" : "badge-err"}">${isCorrect ? "答對" : "答錯"}</span>${idx + 1}. ${q.q}</h4>
+          <p>你的答案：<strong>${userText}</strong>｜正確答案：<strong>${correctText}</strong></p>
+          <div class="explain">解析：${q.note}</div>
+        `;
+        reviewList.appendChild(item);
+      });
+
+      saveWrongIds([...wrongIdsSet]);
+
+      const score = Math.round((correctCount / total) * 100);
+      document.getElementById("result-score-text").textContent = `${score} 分`;
+      document.getElementById("result-detail-text").textContent = `共 ${total} 題，答對 ${correctCount} 題，答錯 ${total - correctCount} 題（錯題已自動加入錯題複習庫）。`;
+
+      showView("result-view");
+    }
+
+    function openWrongBank() {
+      stopTimer();
+      const wrongIds = getWrongIds();
+      const list = document.getElementById("wrong-list");
+      const summary = document.getElementById("wrong-bank-summary");
+      const retryBtn = document.getElementById("retry-wrong-btn");
+
+      summary.textContent = `共 ${wrongIds.length} 題`;
+      retryBtn.disabled = wrongIds.length === 0;
+      list.innerHTML = "";
+
+      if (wrongIds.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:24px 0;">太棒了！目前沒有任何錯題。</p>`;
+      } else {
+        const wrongQuestions = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+        wrongQuestions.forEach((q, idx) => {
+          const item = document.createElement("div");
+          item.className = "review-item wrong";
+          item.innerHTML = `
+            <h4>${idx + 1}. (原題號 ${q.id}) ${q.q}</h4>
+            <p>正確答案：<strong>${q.options[q.ans]}</strong></p>
+            <div class="explain">解析：${q.note}</div>
+          `;
+          list.appendChild(item);
+        });
+      }
+
+      showView("wrong-view");
+    }
+
+    function clearWrongBank() {
+      if (confirm("確定要清空所有錯題紀錄嗎？")) {
+        saveWrongIds([]);
+        openWrongBank();
+      }
+    }
+
+    function goHome() {
+      stopTimer();
+      updateWrongCountUI();
+      showView("home-view");
+    }
+
+    updateWrongCountUI();
+  </script>
+</body>
+</html>
